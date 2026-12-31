@@ -59,7 +59,7 @@ input[aria-invalid=true]{border-color:#C22F27}
 .boton.claro{background:#fff;color:#1467BF}
 .lista{text-align:center;display:grid;gap:.9rem;outline:0}
 .lista h2{font:400 2.4rem/1.1 var(--mano);color:#E23A2E}
-.lista iframe{justify-self:center;width:min(100%,300px);height:560px;border:8px solid #23163F;border-radius:34px;background:#E23A2E}
+.tele{justify-self:center;width:min(100%,300px);height:570px;border:8px solid #23163F;border-radius:34px;overflow:hidden;background:#E23A2E}.tele iframe{display:block;width:390px;height:800px;border:0;transform-origin:0 0}
 footer{padding:1.2rem 1rem 1.6rem;background:#fff;text-align:center;font-size:1.1rem}
 @media (min-width:980px){.pies{translate:-330px 0}.marco{display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:start;max-width:1120px;margin:0 auto;padding-top:2.5rem}.arriba{position:sticky;top:2rem;text-align:left}.arriba>p:not(.local),h1{margin-left:0}.muestra{place-content:center start}.nombre .fila{justify-content:flex-start;--d:min(5.200rem,calc(30rem/var(--n)))}.marco>div:last-child{padding:1rem 0 0}.hueco{padding-bottom:17rem}}
 </style>
@@ -90,7 +90,7 @@ footer{padding:1.2rem 1rem 1.6rem;background:#fff;text-align:center;font-size:1.
   <div class="lista" id="pide" hidden><h2>Pide tu enlace</h2><p>La invitación se hace con un enlace que te da La Croqueta al reservar el cumple.</p></div>
   <div class="lista" id="lista" tabindex="-1" hidden>
     <h2>¡Ya está!</h2>
-    <iframe title="Así la ven tus invitados"></iframe>
+    <div class="tele"><iframe title="Así la ven tus invitados"></iframe></div>
     <a class="boton" id="wa" target="_blank" rel="noopener">Mandar por WhatsApp</a>
     <button class="boton claro" type="button" id="copiar">Copiar el enlace</button>
     <button class="boton claro" type="button" id="cambiar">Cambiar algo</button>
@@ -118,6 +118,9 @@ const bolas = nombre => { const filas = nombre.trim().split(/\s+/).map(p => [...
   else if (false) { $('f').hidden = true; $('pide').hidden = false; mu.hidden = true; }
   const mal = (campo, error, si) => { $(error).hidden = !si; if (campo) si ? $(campo).setAttribute('aria-invalid', 'true') : $(campo).removeAttribute('aria-invalid'); return si; };
   [['nombre', 'e1'], ['dia', 'e2'], ['tel', 'e4']].forEach(([c, e]) => $(c).addEventListener('input', () => mal(c, e, false)));
+  // La vista previa mide como un móvil de verdad (390 px) y se encoge hasta que cabe
+  const escala = () => { const c = document.querySelector('.tele'), k = c.clientWidth / 390, m = c.querySelector('iframe'); if (k) { m.style.transform = 'scale(' + k + ')'; m.style.height = c.clientHeight / k + 'px'; } };
+  addEventListener('resize', escala);
   $('f').addEventListener('submit', ev => {
     ev.preventDefault();
     const nombre = $('nombre').value.trim().replace(/\s+/g, ' '), dia = fijo ? fijo[0] : $('dia').value, h1 = fijo ? fijo[1] : $('h1').value, h2 = fijo ? fijo[2] : $('h2').value, tel = $('tel').value.replace(/\D/g, '').replace(/^(00)?34(?=\d{9}$)/, '');
@@ -128,7 +131,7 @@ const bolas = nombre => { const filas = nombre.trim().split(/\s+/).map(p => [...
     enlace = new URL(DIR[dis()] + '/' + (location.protocol === 'file:' ? 'index.html' : ''), location.href.split('#')[0]).href + '#' + cod;
     const marco = document.querySelector('iframe'), nuevo = marco.cloneNode(); nuevo.src = enlace; marco.replaceWith(nuevo);
     $('wa').href = 'https://wa.me/?text=' + encodeURIComponent('¡Hola! ' + nombre + ' cumple ' + anos + (anos === 1 ? ' año' : ' años') + ' y te invita a su fiesta en ' + "La Croqueta" + '. Toca el enlace para abrir la invitación: ' + enlace);
-    $('f').hidden = true; $('lista').hidden = false; $('copiar').textContent = 'Copiar el enlace'; $('lista').scrollIntoView({ block: 'start' }); $('lista').focus({ preventScroll: true });
+    $('f').hidden = true; $('lista').hidden = false; $('copiar').textContent = 'Copiar el enlace'; escala(); $('lista').scrollIntoView({ block: 'start' }); $('lista').focus({ preventScroll: true });
   });
   $('copiar').onclick = () => navigator.clipboard?.writeText(enlace).then(() => { $('copiar').textContent = '¡Copiado!'; }, () => prompt('Copia el enlace:', enlace));
   $('cambiar').onclick = () => { $('lista').hidden = true; $('f').hidden = false; $('nombre').focus(); };
